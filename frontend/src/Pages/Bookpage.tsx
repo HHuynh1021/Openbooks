@@ -1,8 +1,9 @@
 import { useState } from "react"
-import { Box, Heading, HStack, Image, Input, InputGroup, Kbd, Text, VStack, Wrap } from '@chakra-ui/react'
+import { Box, Heading, HStack, Image, Input, InputGroup, Kbd, RatingGroup, Text, VStack, Wrap } from '@chakra-ui/react'
 import { LuSearch } from "react-icons/lu"
 import usePublicBook from "@/components/Hooks/usePublicBook"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useParams } from "react-router-dom"
+import { Tooltip } from "@/components/ui/tooltip"
 
 interface userProp {
     username: string;
@@ -29,6 +30,9 @@ interface BookProp {
     isPublic: boolean
     is_published: boolean
     updated_at: string;
+    description: string;
+    average_rating: number;
+    rating_count: number;
 }
 const Bookpage = () => {
   const navigate = useNavigate()
@@ -99,31 +103,46 @@ const Bookpage = () => {
       ):(
         <Wrap>
           {filter_book.length > 0 && filter_book.map((book: BookProp) => (
-            <Box key={book.id} onClick={() => handleBookClick(book.id, book.slug)} cursor={"pointer"}>
-              {book.cover_image ? (
-                book.is_full_cover ? (
-                  <Box w={"120px"} h={"140px"} rounded={"5px"}>
-                    <Image src={book.cover_image} w={"100%"} h={"100%"}/>
+            <Box key={book.id} 
+              onClick={() => handleBookClick(book.id, book.slug)} cursor={"pointer"}>
+                <VStack>
+                  <Box>
+                    {book.cover_image ? (
+                      book.is_full_cover ? (
+                        <Box w={"120px"} h={"140px"} rounded={"5px"}>
+                          <Image src={book.cover_image} w={"100%"} h={"100%"}/>
+                        </Box>
+                      ):(
+                        <VStack border={"0.5px solid"} w={"140px"} h={"160px"} p={"5px"} 
+                          rounded={"5px"} justifyContent={"space-between"} bgImage={`url(${book.cover_image})`}>
+                          <Heading fontSize={'16px'} textAlign={"center"} bg={"whiteAlpha.500"} px={"3px"}>{book.title}</Heading>
+                          <Box w={"100%"}>
+                            <Text textTransform={"uppercase"} textAlign={"center"} bg={"whiteAlpha.500"} 
+                              px={"3px"} fontWeight={"bold"}>{book.author_name}</Text>
+                          </Box>
+                        </VStack>
+                      )
+                    ):(<VStack border={"0.5px solid"} w={"140px"} h={"160px"} p={"5px"} 
+                          rounded={"5px"} justifyContent={"space-between"} bg={"orange.400"}>
+                          <Heading fontSize={'16px'} textAlign={"center"} bg={"whiteAlpha.500"} px={"3px"}>{book.title}</Heading>
+                          <Box w={"100%"}>
+                            <Text textTransform={"uppercase"} textAlign={"center"} bg={"whiteAlpha.500"} 
+                              px={"3px"} fontWeight={"bold"}>{book.author_name}</Text>
+                          </Box>
+                        </VStack>)}
                   </Box>
-                ):(
-                  <VStack border={"0.5px solid"} w={"140px"} h={"160px"} p={"5px"} 
-                    rounded={"5px"} justifyContent={"space-between"} bgImage={`url(${book.cover_image})`}>
-                    <Heading fontSize={'16px'} textAlign={"center"} bg={"whiteAlpha.500"} px={"3px"}>{book.title}</Heading>
-                    <Box w={"100%"}>
-                      <Text textTransform={"uppercase"} textAlign={"center"} bg={"whiteAlpha.500"} 
-                        px={"3px"} fontWeight={"bold"}>{book.author_name}</Text>
-                    </Box>
-                  </VStack>
-                )
-              ):(<VStack border={"0.5px solid"} w={"140px"} h={"160px"} p={"5px"} 
-                    rounded={"5px"} justifyContent={"space-between"} bg={"orange.400"}>
-                    <Heading fontSize={'16px'} textAlign={"center"} bg={"whiteAlpha.500"} px={"3px"}>{book.title}</Heading>
-                    <Box w={"100%"}>
-                      <Text textTransform={"uppercase"} textAlign={"center"} bg={"whiteAlpha.500"} 
-                        px={"3px"} fontWeight={"bold"}>{book.author_name}</Text>
-                    </Box>
-                  </VStack>)}
+                  <HStack>
+                        <RatingGroup.Root count={5} 
+                            defaultValue={book.average_rating} colorPalette={"orange"}
+                            size={"sm"} >
+                            <RatingGroup.HiddenInput />
+                            <RatingGroup.Control />
+                        </RatingGroup.Root>
+                        <Text>({book.rating_count})</Text>
+                  </HStack>
+                </VStack>
             </Box>
+            
           ))}
         </Wrap>
       )}

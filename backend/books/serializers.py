@@ -1,3 +1,4 @@
+from django.db.models.aggregates import Sum
 from rest_framework import serializers
 from .models import Book, Comment, BookLike, BookRating, Genre
 from django.contrib.auth.models import User
@@ -43,6 +44,9 @@ class BookLikeSerializer(serializers.ModelSerializer):
 
 class BookRatingSerializer(serializers.ModelSerializer):
     user = serializers.StringRelatedField(read_only=True)
+    rating = serializers.SerializerMethodField()
     class Meta:
         model = BookRating
         fields = ['id', 'user', 'book', 'rating']
+    def get_rating(self, obj):
+        return obj.rating

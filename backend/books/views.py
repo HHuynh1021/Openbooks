@@ -2,7 +2,7 @@ from rest_framework import generics
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework.authentication import SessionAuthentication
-from .models import Book, Genre
+from .models import Book, Genre, BookRating, BookLike, Comment
 from .serializers import BookSerializer, CommentSerializer, BookLikeSerializer, BookRatingSerializer, GenreSerializer
 from rest_framework.parsers import MultiPartParser, FormParser
 from django.db import transaction
@@ -86,3 +86,12 @@ def swap_chapter_order(request):
         chapter.save()
 
     return Response({"detail": "Order updated"}, status=status.HTTP_200_OK)
+
+class BookRatingListView(generics.ListAPIView):
+    serializer_class = BookRatingSerializer
+    queryset = BookRating.objects.all()
+    permission_classes = [AllowAny]
+class BookRatingCreateView(generics.CreateAPIView):
+    serializer_class = BookRatingSerializer
+    permission_classes = [IsAuthenticated]
+    authentication_classes = [JWTAuthentication]

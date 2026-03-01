@@ -1,7 +1,7 @@
-import {useState, useEffect} from 'react'
-import { Box, Button, Heading, Image, Stack, Text, VStack, Wrap } from '@chakra-ui/react'
+import { Box, Button, Heading, HStack, Image, RatingGroup, Spinner, Stack, Text, VStack } from '@chakra-ui/react'
 import usePublicBook from '../Hooks/usePublicBook'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router'
+import formatDate from '../Others/formatDate'
 
 interface userProp {
     username: string;
@@ -29,59 +29,85 @@ interface BookProp {
     is_published: boolean
     updated_at: string;
     description: string;
+    average_rating: number;
+    rating_count: number;
+}
+
+interface RatingProp {
+    rating: number;
 }
 const Bookdetails = () => {
     const navigate = useNavigate()
     const { books, loading } = usePublicBook()
     const { bookId, bookslug } = useParams()
 
-
+    const handleDisplayBook = (bookId, bookslug) => {
+        navigate(`/library/reading-book/${bookId}/${bookslug}`)
+    }
   return (
-    <Box mx={"auto"}>
-        {books && books
-            .filter((b: BookProp) => b.id === bookId && b.slug === bookslug)
-            .map((book: BookProp) => (
-            <Stack direction={{base: "column", md: "row"}}>
-                <Box key={book.id} w={{base: "100%",md: "30%"}}
-                    h={"500px"} rounded={"5px"} cursor={"pointer"}>
-                    {book.cover_image ? (
-                        book.is_full_cover ? (
-                            <Image src={book.cover_image} w={"100%"} h={"100%"}/>
-                        ):(
-                            <VStack border={"0.5px solid"} p={"5px"} w={"100%"} h={"100%"}
-                                rounded={"5px"} justifyContent={"space-between"} 
-                                bgImage={`url(${book.cover_image})`}
-                            >
-                                <Heading fontSize={'16px'} textAlign={"center"} bg={"whiteAlpha.500"} px={"3px"}
-                                >
-                                    {book.title}
-                                </Heading>
-                                <Box w={"100%"}>
+    <Box>
+        {loading ? (
+            <Spinner size={"lg"} color={"teal.500"}/>
+        ):(
+            <Box mx={"auto"}>
+            {books && books
+                .filter((b: BookProp) => b.id === bookId && b.slug === bookslug)
+                .map((book: BookProp) => (
+                <Stack key={book.id} direction={{base: "column", md: "row"}}>
+                    <VStack w={"30%"}>
+                        <Box w={'100%'} h={"400px"} rounded={"5px"} cursor={"pointer"}>
+                            {book.cover_image ? (
+                                book.is_full_cover ? (
+                                    <Image src={book.cover_image} w={"100%"} h={"400px"}/>
+                                ):(
+                                    <VStack border={"0.5px solid"} p={"5px"} w={"100%"} h={"400px"}
+                                        rounded={"5px"} justifyContent={"space-between"} 
+                                        bgImage={`url(${book.cover_image})`} bgSize={"cover"}
+                                    >
+                                        <Heading fontSize={'16px'} textAlign={"center"} bg={"whiteAlpha.500"} px={"3px"}
+                                        >
+                                            {book.title}
+                                        </Heading>
+                                        <Box w={"100%"}>
+                                            <Text textTransform={"uppercase"} textAlign={"center"} bg={"whiteAlpha.500"} 
+                                            px={"3px"} fontWeight={"bold"}>{book.author_name}</Text>
+                                        </Box>
+                                    </VStack>
+                                )
+                            ):(
+                            <VStack border={"0.5px solid"} p={"5px"} w={"100%"} h={"400px"}
+                                rounded={"5px"} justifyContent={"space-between"} bg={"orange.400"}>
+                                <Heading fontSize={'16px'} textAlign={"center"} bg={"whiteAlpha.500"} px={"3px"}>{book.title}</Heading>
+                                <Box >
                                     <Text textTransform={"uppercase"} textAlign={"center"} bg={"whiteAlpha.500"} 
                                     px={"3px"} fontWeight={"bold"}>{book.author_name}</Text>
                                 </Box>
-                            </VStack>
-                        )
-                    ):(
-                    <VStack border={"0.5px solid"} p={"5px"} w={"100%"} h={"100%"}
-                        rounded={"5px"} justifyContent={"space-between"} bg={"orange.400"}>
-                        <Heading fontSize={'16px'} textAlign={"center"} bg={"whiteAlpha.500"} px={"3px"}>{book.title}</Heading>
-                        <Box >
-                            <Text textTransform={"uppercase"} textAlign={"center"} bg={"whiteAlpha.500"} 
-                            px={"3px"} fontWeight={"bold"}>{book.author_name}</Text>
+                            </VStack>)}
                         </Box>
-                    </VStack>)}
-                </Box>
-                    
-                <Stack shadow={"sm"} p={"15px"} flexBasis={"50%"}>
-                    <Heading>Description:</Heading>
-                    <Text>Author: {book.author_name}</Text>
-                    <Text>{book.description}</Text>
+                        <Button onClick={() => handleDisplayBook(book.id, book.slug)}>Read Book</Button>
+                    </VStack>
+                        
+                    <Stack shadow={"sm"} p={"15px"} flexBasis={"70%"}>
+                        <Heading>{book.title}</Heading>
+                        <Text>Author: {book.author_name}</Text>
+                        <Text>Updated at: <strong>{formatDate(book.updated_at)}</strong></Text>                        
+                        <HStack>
+                            <RatingGroup.Root count={5} 
+                                defaultValue={book.average_rating} colorPalette={"orange"}
+                                size={"sm"} >
+                                <RatingGroup.HiddenInput />
+                                <RatingGroup.Control />
+                            </RatingGroup.Root>
+                            <Text>({book.rating_count})</Text>
+                        </HStack>
+                        <Text textDecoration={"underline"} fontWeight={"bold"}>Description:</Text>
+                        <Text textAlign={"justify"}>{book.description}</Text>
+                    </Stack>
                 </Stack>
-            </Stack>
+            ))}
             
-        ))}
-        <Button>Read Book</Button>
+        </Box>
+        )}
     </Box>
   )
 }

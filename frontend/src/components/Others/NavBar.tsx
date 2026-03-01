@@ -28,7 +28,7 @@ const NavBar = () => {
                     {user && (
                         <>
                         <NavLink to={"home"}>Home</NavLink>
-                        <NavLink to={"reading-books"}>Libray</NavLink>
+                        <NavLink to={"all-books"}>Libray</NavLink>
                         <NavLink to={"my-books"}>My Books</NavLink>
                         <NavLink to={"my-favourite-books"}>Favourite Books</NavLink>
                         </>

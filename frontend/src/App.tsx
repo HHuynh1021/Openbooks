@@ -19,12 +19,12 @@ function App() {
       <Route path='/library' element={<ProtectedRoute><Dashboard/></ProtectedRoute>}>
         <Route index element={<Home/>}/>
         <Route path='/library/profile' element={<Profile/>}/>
-        <Route path='/library/reading-books' element={<Bookpage/>}/>
+        <Route path='/library/all-books' element={<Bookpage/>}/>
         <Route path='/library/home' element={<Home/>}/>
         <Route path='/library/my-books' element={<Mybooks/>}/>
         <Route path='/library/my-books/creating-new-book' element={<CreatingBook/>}/>
         <Route path='/library/book-details/:bookId/:bookslug/' element={<Bookdetails/>}/>
-        <Route path='/library/display-book/:bookId/:bookslug/' element={<Bookdisplay/>}/>
+        <Route path='/library/reading-book/:bookId/:bookslug/' element={<Bookdisplay/>}/>
         <Route path='/library/my-books/book-update/:bookslug/:bookId' element={<UpdatingBook/>}/>
         <Route path='/library/my-favourite-books' element={<Home/>}/>
       </Route>

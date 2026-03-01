@@ -22,6 +22,8 @@ interface BookProp {
     is_published: boolean
     updated_at: string;
     description: string;
+    average_rating: number;
+    rating_count: number;
 }
 
 const usePublicBook = () => {
