@@ -29,7 +29,7 @@ const Profile = () => {
             setUserName(profile.username);
             setFirstName(profile.first_name);
             setLastName(profile.last_name);
-            setBio(profile.profile.bio);
+            setBio(profile.profile?.bio ?? "");
             setAvatarFile(null);
         }
         setIsEdit(false)
@@ -67,7 +67,7 @@ const Profile = () => {
                         <HStack gap={"20px"} >
                             <Avatar.Root size={"xl"} border={"1px solid"}>
                                 <Avatar.Fallback name='avatar'/>
-                                <Avatar.Image src={profile.profile.avatar}/>
+                                {profile.profile?.avatar && <Avatar.Image src={profile.profile.avatar}/>}
                             </Avatar.Root>
                             <Input
                                 type='file'
@@ -82,7 +82,7 @@ const Profile = () => {
                             <Field.Label>User Name</Field.Label>
                             <Input
                                 name='username'
-                                value={username}
+                                value={username || ""}
                                 onChange={(e) => setUserName(e.target.value)}
                                 readOnly={!isEdit}
                             />
@@ -94,7 +94,7 @@ const Profile = () => {
                             <Field.Label>First Name</Field.Label>
                             <Input
                                 name='firstName'
-                                value={firstName}
+                                value={firstName || ""}
                                 onChange={(e) => setFirstName(e.target.value)}
                                 readOnly={!isEdit}
                             />
@@ -103,7 +103,7 @@ const Profile = () => {
                             <Field.Label>Last Name</Field.Label>
                             <Input
                                 name='lastName'
-                                value={lastName}
+                                value={lastName || ""}
                                 onChange={(e) => setLastName(e.target.value)}
                                 readOnly={!isEdit}
                                 placeholder='Last Name'
@@ -113,7 +113,7 @@ const Profile = () => {
                             <Field.Label>Bio</Field.Label>
                             <Textarea
                                 name='bio'
-                                value={bio}
+                                value={bio || ""}
                                 onChange={(e) => setBio(e.target.value)}
                                 readOnly={!isEdit}
                                 placeholder='Write something about you here'

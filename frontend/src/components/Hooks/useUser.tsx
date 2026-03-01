@@ -33,7 +33,7 @@ const useUser = () => {
     
     const Logout = async () => {
         try {
-            await api.get('/auth/logout/')
+            await api.post('/auth/logout/')
         } catch {}
         setUser(null)
         navigate('/')

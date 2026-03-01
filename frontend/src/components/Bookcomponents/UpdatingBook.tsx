@@ -3,7 +3,11 @@ import useMyBook from '../Hooks/useMybook'
 import useGenre from '../Hooks/useGenre'
 import { useNavigate, useParams } from 'react-router'
 import api from '@/services/api'
-import { Box, Checkbox, Field, Input, Wrap, Textarea, HStack, FileUpload, Icon, Center, Button, Container, Text, Image, VStack, Splitter, Heading, Stack } from '@chakra-ui/react'
+import { Box, Checkbox, Field, Input, Textarea, HStack, FileUpload, Icon, 
+    Button, Text, Image, VStack, Heading, 
+    Listbox, createListCollection, 
+    Flex,
+    List} from '@chakra-ui/react'
 import { LuUpload } from 'react-icons/lu';
 import RichTexteditor from '../Chakraeditor/Richtexteditor'
 
@@ -33,14 +37,14 @@ const UpdatingBook = () => {
     const [coverImage, setCoverImage] = useState(null)
     const [currentCoverImage, setCurrentCoverImage] = useState(null)
     const [user, setUser] = useState(null)
-    const [selectedGenres, setSelectedGenres] = useState([])
+    const [selectedGenres, setSelectedGenres] = useState<string[]>([])
     const [isSubmitting, setIsSubmitting] = useState(false)
     const { genres, isLoading } = useGenre()
     const { bookId } = useParams()
     const { books } = useMyBook()
-    
-    console.log("books data: ", books)
-    console.log("📸 Current cover image:", coverImage)
+    const [selectedItem, setSelectedItem] = useState('')
+
+
     
     const [formBookUpdate, setFormBookUpdate] = useState({
         author: "",
@@ -60,8 +64,8 @@ const UpdatingBook = () => {
             try {
                 const res = await api.get(`/books/editor/${bookId}/`)
                 const foundBook = res.data
-                console.log("Fetched book data from API:", foundBook)
-                console.log("book genres:", foundBook?.genre)
+                // console.log("Fetched book data from API:", foundBook)
+                // console.log("book genres:", foundBook?.genre)
                 
                 setFormBookUpdate({
                     author: foundBook.author || user?.id || "",
@@ -161,7 +165,7 @@ const UpdatingBook = () => {
     
     // ✅ FIXED: Better file handling
     const handleCoverImageChange = (details) => {
-        console.log("📸 FileUpload details:", details);
+        // console.log("📸 FileUpload details:", details);
         
         if (details.acceptedFiles && details.acceptedFiles.length > 0) {
             const file = details.acceptedFiles[0];
@@ -192,12 +196,12 @@ const UpdatingBook = () => {
         data.append("content", editorContent)
         data.append("description", formBookUpdate.description)
         
-        selectedGenres.forEach((genre: GenreProp) => {
+        selectedGenres.forEach((genre: string) => {
             data.append("genre", genre)
         })
         
-        data.append("is_full_cover", formBookUpdate.is_full_cover)
-        data.append("is_published", formBookUpdate.is_published)
+        data.append("is_full_cover", String(formBookUpdate.is_full_cover))
+        data.append("is_published", String(formBookUpdate.is_published))
         
         // ✅ Debug: Check if coverImage exists
         if (coverImage) {
@@ -225,13 +229,57 @@ const UpdatingBook = () => {
             // ✅ FIXED: Correct navigation syntax
             navigate("/library/my-books")
             
-        } catch(err) {
+        } catch(err: any) {
             console.error("❌ Error updating book:", err.response?.data || err.message)
             alert(`Error updating book: ${err.response?.data?.message || err.message}`)
         } finally {
             setIsSubmitting(false)
         }
     }
+    const genre_name = genres.filter((g: GenreProp) => selectedGenres.includes(g.id)).map(g => g.name)
+    // console.log("genre_name: ", genre_name)
+
+    const genreCollection = createListCollection({
+        items: genres.map(genre => ({
+        label: genre.name,
+        value: genre.id
+        }))
+    })
+
+    
+
+    const book_items = createListCollection({
+        items: [
+            {
+                label: "Change Title",
+                value: 'title'
+            },
+            {
+                label: "Change Genres",
+                value: "genre"
+            },
+            {
+                label: "Change Cover Image",
+                value: "cover"
+            },
+            {
+                label: "Change Description",
+                value: "description"
+            },
+            {
+                label: "Change Contents",
+                value: "content"
+            },
+        ]
+    })
+
+    const handleSelectionChange = (details: any) => {
+        if(details.value.length > 0) {
+            setSelectedItem(details.value[0])
+        }
+    }
+    const currentItem = book_items.items.find((item) => item.value === selectedItem)
+
     
     return (
         <Box>
@@ -264,16 +312,31 @@ const UpdatingBook = () => {
                 </HStack>
 
             </HStack>
-            <Box p={"10px"} shadow={"1px 1px 15px 5px #D68709"} rounded={"7px"}>
-                <Splitter.Root panels={[{id: 'a'}, {id: 'b'}]} defaultSize={[20, 80]}>
-                    <Splitter.Panel id='a'>
-                        <Stack gap={"10px"}>
-                            <Field.Root required mb={4}>
-                                <HStack justifyContent={"space-between"}>
-                                    <Field.Label>
-                                        Title <Field.RequiredIndicator />
+
+            <Flex>
+                <Listbox.Root
+                    maxW={"200px"} 
+                    collection={book_items} value={[selectedItem]} 
+                    onValueChange={handleSelectionChange}>
+                    <Listbox.Content>
+                        {book_items.items.map((item) => (
+                            <Listbox.Item item={item} key={item.value}>
+                                <Listbox.ItemText>{item.label}</Listbox.ItemText>
+                                <Listbox.ItemIndicator/>
+                            </Listbox.Item>
+                        ))}
+                    </Listbox.Content>
+                </Listbox.Root>
+                <Box flex={"1"} p={"10px"}>
+                    {currentItem && currentItem.value === 'title' && (
+                        <Box w={"100%"} border={"1px solid"} px={"10px"} py={"20px"} rounded={"7px"}>
+                            <Field.Root required>
+                                <HStack gap={"20px"} w={'100%'}>
+                                    <Field.Label w={"10%"}>
+                                        Change Title <Field.RequiredIndicator />
                                     </Field.Label>
                                     <Input
+                                        w={"80%"}
                                         type='text'
                                         name="title"
                                         value={formBookUpdate.title}
@@ -282,141 +345,109 @@ const UpdatingBook = () => {
                                     />
                                 </HStack>
                             </Field.Root>
-                            
-                            <Field.Root mb={4}>
-                                <Field.Label mb={2}>
-                                    Genres (Click multiple) <Field.RequiredIndicator />
-                                </Field.Label>
-                                <Wrap 
-                                    gap={'10px'} 
-                                    maxH={"300px"}
-                                    overflowY={"auto"}
-                                    p={"15px"} 
-                                    rounded={"5px"} 
-                                    border={"2px solid"}
-                                    borderColor="gray.300"
-                                    bg="gray.50"
+                        </Box>
+                    )} 
+                    {currentItem && currentItem.value === 'genre' && (
+                        <Box w={"100%"} border={"1px solid"} px={"10px"} py={"20px"} rounded={"7px"}>
+                            <Listbox.Root
+                                collection={genreCollection}
+                                value={selectedGenres}
+                                onValueChange={(details) => setSelectedGenres(details.value)}
+                                selectionMode='multiple'
+                                disabled={isLoading}
+                            >
+                                <Listbox.Label fontWeight={"bold"}>Selected Genres:</Listbox.Label>
+                                {genre_name.map((item, idx) => (
+                                    <List.Root key={idx} mx={"30px"}>
+                                        <List.Item color={"blue"}>{item}</List.Item>
+                                    </List.Root>
+                                ))}
+                                <Listbox.Content>
+                                {genreCollection.items.map((genre) => (
+                                    <Listbox.Item item={genre} key={genre.value} >
+                                        <Listbox.ItemText>{genre.label}</Listbox.ItemText>
+                                        <Listbox.ItemIndicator />
+                                    </Listbox.Item>
+                                ))}
+                                </Listbox.Content>
+                            </Listbox.Root>
+                        </Box>
+                    )} 
+                    {currentItem && currentItem.value === 'cover' && (
+                        <VStack>
+                            {!coverImage && currentCoverImage && (
+                                <VStack w={"300px"}>
+                                    <Text fontSize="sm" fontWeight="bold">Current Cover:</Text>
+                                    <Image 
+                                        src={currentCoverImage} 
+                                        alt="Current cover" 
+                                        w={"100%"}
+                                        h="100%"
+                                        objectFit="cover"
+                                        border="1px solid"
+                                        borderColor="gray.200"
+                                        rounded="md"
+                                    />
+                                </VStack>
+                            )} 
+                            <VStack gap={2}>
+                                <FileUpload.Root
+                                    // maxW="md"
+                                    alignItems="stretch"
+                                    maxFiles={1}
+                                    accept="image/*"
+                                    onFileChange={handleCoverImageChange}
                                 >
-                                    {isLoading ? (
-                                        <Box>Loading genres...</Box>
-                                    ) : (
-                                        genres.map((genre) => {
-                                            // Simple direct comparison of IDs
-                                            const isChecked = selectedGenres.includes(genre.id);
-                                            
-                                            return (
-                                                <Box 
-                                                    key={genre.id} 
-                                                    minW={"140px"}
-                                                    p={2}
-                                                    bg={isChecked ? "blue.100" : "white"}
-                                                    border="2px solid"
-                                                    borderColor={isChecked ? "blue.500" : "gray.200"}
-                                                    rounded="md"
-                                                    cursor="pointer"
-                                                    onClick={() => handleGenreToggle(genre.id)}
-                                                    transition="all 0.2s"
-                                                    _hover={{
-                                                        borderColor: "blue.400",
-                                                        bg: isChecked ? "blue.200" : "gray.50",
-                                                        transform: "scale(1.02)"
-                                                    }}
-                                                >
-                                                    <Checkbox.Root checked={isChecked}>
-                                                        <Checkbox.HiddenInput />
-                                                        <Checkbox.Control />
-                                                        <Checkbox.Label>
-                                                            {genre.name} {isChecked && "✓"}
-                                                        </Checkbox.Label>
-                                                    </Checkbox.Root>
-                                                </Box>
-                                            );
-                                        })
-                                    )}
-                                </Wrap>
-                                {selectedGenres.length > 0 && (
-                                    <Text fontSize="sm" color="green.600" fontWeight="bold" mt={2}>
-                                        ✓ {selectedGenres.length} genre(s) selected
+                                    <FileUpload.HiddenInput />
+                                    <FileUpload.Dropzone>
+                                        <Icon size="lg" color="fg.muted">
+                                            <LuUpload />
+                                        </Icon>
+                                        <FileUpload.DropzoneContent>
+                                            <Box>Drag and drop cover image</Box>
+                                            <Box color="fg.muted">up to 5MB</Box>
+                                        </FileUpload.DropzoneContent>
+                                    </FileUpload.Dropzone>
+                                    <FileUpload.List />
+                                </FileUpload.Root>
+                                
+                                {/* Show selected new file or current cover image */}
+                                {coverImage && (
+                                    <Text fontSize="sm" color="green.600" fontWeight="bold">
+                                        ✓ New image: {coverImage.name}
                                     </Text>
                                 )}
-                            </Field.Root>
-                            
-                            <VStack>
-                                <VStack gap={2} align="stretch">
-                                    <FileUpload.Root
-                                        maxW="md"
-                                        alignItems="stretch"
-                                        maxFiles={1}
-                                        accept="image/*"
-                                        onFileChange={handleCoverImageChange}
-                                    >
-                                        <FileUpload.HiddenInput />
-                                        <FileUpload.Dropzone>
-                                            <Icon size="lg" color="fg.muted">
-                                                <LuUpload />
-                                            </Icon>
-                                            <FileUpload.DropzoneContent>
-                                                <Box>Drag and drop cover image</Box>
-                                                <Box color="fg.muted">up to 5MB</Box>
-                                            </FileUpload.DropzoneContent>
-                                        </FileUpload.Dropzone>
-                                        <FileUpload.List />
-                                    </FileUpload.Root>
-                                    
-                                    {/* Show selected new file or current cover image */}
-                                    {coverImage && (
-                                        <Text fontSize="sm" color="green.600" fontWeight="bold">
-                                            ✓ New image: {coverImage.name}
-                                        </Text>
-                                    )}
 
-                                </VStack>
-                                
-                                <Checkbox.Root
-                                    checked={formBookUpdate.is_full_cover}
-                                    onCheckedChange={handleFullCoverChange}
-                                >
-                                    <Checkbox.HiddenInput />
-                                    <Checkbox.Control />
-                                    <Checkbox.Label>Is Cover Image</Checkbox.Label>
-                                </Checkbox.Root>
-                                {!coverImage && currentCoverImage && (
-                                    <VStack w={"100%"}>
-                                        <Text fontSize="sm" fontWeight="bold">Current Cover:</Text>
-                                        <Image 
-                                            src={currentCoverImage} 
-                                            alt="Current cover" 
-                                            maxH="150px" 
-                                            maxW="100px"
-                                            objectFit="cover"
-                                            border="1px solid"
-                                            borderColor="gray.200"
-                                            rounded="md"
-                                        />
-                                    </VStack>
-                                )}    
-                            </VStack>
-                            <Field.Root mb={4}>
-                                <Field.Label>Description</Field.Label>
-                                <Textarea
-                                    autoresize
-                                    name="description"
-                                    value={formBookUpdate.description}
-                                    onChange={handleBookChange}
-                                    placeholder='Describe your book'
-                                    minH="100px"
-                                />
-                            </Field.Root>
-                        </Stack>
-                    </Splitter.Panel>
-                    <Splitter.ResizeTrigger id='a:b'/>
-                    <Splitter.Panel id='b'>
-                        <Box>
-                            <RichTexteditor ref={editorRef} content={formBookUpdate.content} />
-                        </Box>
-                    </Splitter.Panel>
-                </Splitter.Root>
-            </Box>
+                            <Checkbox.Root
+                                checked={formBookUpdate.is_full_cover}
+                                onCheckedChange={handleFullCoverChange}
+                            >
+                                <Checkbox.HiddenInput />
+                                <Checkbox.Control />
+                                <Checkbox.Label>Is Cover Image</Checkbox.Label>
+                            </Checkbox.Root>
+                            </VStack>   
+                        </VStack>
+                    )} 
+                    {currentItem && currentItem.value === 'description' && (
+                        <Field.Root mb={4}>
+                            <Field.Label>Description</Field.Label>
+                            <Textarea
+                                autoresize
+                                name="description"
+                                value={formBookUpdate.description}
+                                onChange={handleBookChange}
+                                placeholder='Describe your book'
+                                minH="100px"
+                            />
+                        </Field.Root>
+                    )}
+                    {currentItem && currentItem.value === 'content' && (
+                        <RichTexteditor ref={editorRef} content={formBookUpdate.content} /> 
+                
+                    )} 
+                </Box>
+            </Flex>
         </Box>
     )
 }

@@ -1,6 +1,5 @@
-import { Avatar, Box, Button, Container, HStack, IconButton, Menu, Portal, Text } from '@chakra-ui/react'
+import { Avatar, Box, Button, HStack, Menu, Portal } from '@chakra-ui/react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { LuMoon, LuSun } from "react-icons/lu"
 import useProfile from '../Hooks/useProfile'
 
 import useUser from '../Hooks/useUser'
@@ -65,7 +64,7 @@ const NavBar = () => {
                             </Portal>
                         </Menu.Root>
                     ) : (
-                        <Button size="sm" variant="solid" onClick={() => navigate('/login')}>Login</Button>
+                        <Button size="sm" variant="solid" onClick={() => navigate('/')}>Login</Button>
                     )}
                 </Box>
             </HStack>

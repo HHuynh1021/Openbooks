@@ -2,6 +2,7 @@ import { Box, Button, Heading, HStack, Image, RatingGroup, Spinner, Stack, Text,
 import usePublicBook from '../Hooks/usePublicBook'
 import { useNavigate, useParams } from 'react-router'
 import formatDate from '../Others/formatDate'
+import { Prose } from '../ui/prose';
 
 interface userProp {
     username: string;
@@ -102,6 +103,7 @@ const Bookdetails = () => {
                         </HStack>
                         <Text textDecoration={"underline"} fontWeight={"bold"}>Description:</Text>
                         <Text textAlign={"justify"}>{book.description}</Text>
+                        {/* <Prose dangerouslySetInnerHTML={{ __html: book.description }} /> */}
                     </Stack>
                 </Stack>
             ))}

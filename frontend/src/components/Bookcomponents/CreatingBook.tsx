@@ -1,5 +1,6 @@
 import {useEffect, useState, useRef} from 'react'
-import { Box, Button, Field, FileUpload, Heading, Input, Textarea, Icon, Center, HStack, Checkbox, Wrap, Text, Splitter, VStack, Stack } from '@chakra-ui/react'
+import { Box, Button, Field, FileUpload, Heading, Input, Textarea, Icon, 
+    Center, HStack, Checkbox, Wrap, Text, Splitter, VStack, Stack, } from '@chakra-ui/react'
 import api from '@/services/api';
 import { useNavigate } from 'react-router'
 import { LuUpload } from 'react-icons/lu';
@@ -204,8 +205,7 @@ const CreatingBook = () => {
                 <Box shadow={"1px 1px 15px 5px #D68709"} rounded={"5px"}>
                     <Splitter.Root 
                         panels={[{id: "a", minSize: 3}, {id: 'b', minSize: 3}]}
-                        defaultSize={[30, 70]} 
-                    >
+                        defaultSize={[30, 70]} >
                         <Splitter.Panel id='a'>
                             <Stack p={"10px"} gap={"10px"} overflowY={"auto"} h={"100vh"} minHeight={"90vh"}>
                                 <Field.Root required mb={4}>
@@ -335,6 +335,7 @@ const CreatingBook = () => {
                     </Splitter.Root>
                 </Box>
             </Box>
+            <Coll
         </Box>
     )
 }

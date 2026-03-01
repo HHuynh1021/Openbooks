@@ -12,4 +12,7 @@ export default defineConfig({
     }),
     tsconfigPaths()
   ],
+  define: {
+    global: 'globalThis',
+  }
 })

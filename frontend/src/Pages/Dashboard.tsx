@@ -5,9 +5,9 @@ import { Outlet } from 'react-router-dom'
 
 const Dashboard = () => {
   return (
-    <Box w={"1500px"} minHeight={"100vh"}>
+    <Box w={"90vw"} minHeight={"100vh"} mx={"auto"}>
       <NavBar/>
-      <Box w={"900px"} mx={"auto"}>
+      <Box w={"90%"} mx={"auto"}>
         <Outlet/>
       </Box>
     </Box>
