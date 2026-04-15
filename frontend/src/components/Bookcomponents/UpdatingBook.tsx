@@ -1,8 +1,10 @@
 import { useEffect, useState, useRef } from 'react'
+import type { ChangeEvent } from 'react'
 import useMyBook from '../Hooks/useMybook'
 import useGenre from '../Hooks/useGenre'
 import { useNavigate, useParams } from 'react-router'
 import api from '@/services/api'
+import axios from 'axios'
 import { Box, Checkbox, Field, Input, Textarea, HStack, FileUpload, Icon, 
     Button, Text, Image, VStack, Heading, 
     Listbox, createListCollection, 
@@ -18,35 +20,49 @@ interface GenreProp {
     description: string;
 }
 
-interface BookProp {
-    id: string
-    author: string;
-    slug: string;
-    title: string;
-    content: string;
-    genre: GenreProp[]
-    cover_image: string;
-    is_full_cover: boolean;
-    isPublic: boolean
-    is_published: boolean
+interface UserProp {
+    id: string;
 }
+
+interface FormBookUpdate {
+    author: string;
+    title: string;
+    genre: string[];
+    content: string;
+    description: string;
+    is_full_cover: boolean;
+    is_published: boolean;
+}
+
+interface CheckedChangeDetails {
+    checked: boolean | 'indeterminate';
+}
+
+interface FileUploadDetails {
+    acceptedFiles?: File[];
+}
+
+interface SelectionDetails {
+    value: string[];
+}
+
 const UpdatingBook = () => {
-    const editorRef = useRef<{ getHTML: () => string; getContent: () => any }>(null)
+    const editorRef = useRef<{ getHTML: () => string; getContent: () => unknown }>(null)
 
     const navigate = useNavigate()
-    const [coverImage, setCoverImage] = useState(null)
-    const [currentCoverImage, setCurrentCoverImage] = useState(null)
-    const [user, setUser] = useState(null)
+    const [coverImage, setCoverImage] = useState<File | null>(null)
+    const [currentCoverImage, setCurrentCoverImage] = useState<string | null>(null)
+    const [user, setUser] = useState<UserProp | null>(null)
     const [selectedGenres, setSelectedGenres] = useState<string[]>([])
     const [isSubmitting, setIsSubmitting] = useState(false)
     const { genres, isLoading } = useGenre()
     const { bookId } = useParams()
     const { books } = useMyBook()
-    const [selectedItem, setSelectedItem] = useState('')
+    const [selectedItem, setSelectedItem] = useState('content')
 
 
     
-    const [formBookUpdate, setFormBookUpdate] = useState({
+    const [formBookUpdate, setFormBookUpdate] = useState<FormBookUpdate>({
         author: "",
         title: "",
         genre: [],
@@ -68,7 +84,7 @@ const UpdatingBook = () => {
                 // console.log("book genres:", foundBook?.genre)
                 
                 setFormBookUpdate({
-                    author: foundBook.author || user?.id || "",
+                    author: foundBook.author || "",
                     title: foundBook.title || "",
                     genre: foundBook.genre || [],
                     content: foundBook.content || "",
@@ -84,16 +100,16 @@ const UpdatingBook = () => {
                 
                 // Extract and set genre IDs
                 if (foundBook.genre && Array.isArray(foundBook.genre) && foundBook.genre.length > 0) {
-                    const genreIds = foundBook.genre.map(g => {
+                    const genreIds = foundBook.genre.map((g: GenreProp | string) => {
                         // Handle both object and string/id formats
                         const geneId = typeof g === 'object' ? g.id : g;
-                        console.log("Extracted genre ID:", geneId, "Type:", typeof geneId);
+                        // console.log("Extracted genre ID:", geneId, "Type:", typeof geneId);
                         return geneId;
                     });
-                    console.log("All extracted genre IDs:", genreIds);
+                    // console.log("All extracted genre IDs:", genreIds);
                     setSelectedGenres(genreIds);
                 } else {
-                    console.log("No genres found or not an array:", foundBook.genre);
+                    // console.log("No genres found or not an array:", foundBook.genre);
                     setSelectedGenres([]);
                 }
             } catch (error) {
@@ -103,7 +119,7 @@ const UpdatingBook = () => {
                     const foundBook = books.find(b => b.id === bookId)
                     if (foundBook?.genre) {
                         const genreIds = Array.isArray(foundBook.genre) 
-                            ? foundBook.genre.map(g => typeof g === 'object' ? g.id : g)
+                            ? foundBook.genre.map((g: GenreProp | string) => typeof g === 'object' ? g.id : g)
                             : [];
                         setSelectedGenres(genreIds);
                     }
@@ -112,7 +128,7 @@ const UpdatingBook = () => {
         }
         
         fetchBookData();
-    }, [bookId]);
+    }, [bookId, books]);
     
     useEffect(() => {
         const checkAuth = async () => {
@@ -132,39 +148,28 @@ const UpdatingBook = () => {
         }
     }, [user]);
     
-    const handleBookChange = (e) => {
+    const handleBookChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setFormBookUpdate((prev) => ({
             ...prev, [name]: value,
         }))
     }
-    
-    const handleGenreToggle = (id) => {
-        setSelectedGenres(prev => {
-            const isSelected = prev.includes(id);
-            const newSelection = isSelected 
-                ? prev.filter(gid => gid !== id)
-                : [...prev, id];
-            
-            return newSelection;
-        });
-    };
-    
-    const handleFullCoverChange = (details: any) => {
+
+    const handleFullCoverChange = (details: CheckedChangeDetails) => {
         setFormBookUpdate((prev) => ({
             ...prev,
-            is_full_cover: details.checked,
+            is_full_cover: details.checked === true,
         }));
     };
-    const handleIsPublishedChange = (details: any) => {
+    const handleIsPublishedChange = (details: CheckedChangeDetails) => {
         setFormBookUpdate((prev) => ({
             ...prev,
-            is_published: details.checked,
+            is_published: details.checked === true,
         }));
     };
     
     // ✅ FIXED: Better file handling
-    const handleCoverImageChange = (details) => {
+    const handleCoverImageChange = (details: FileUploadDetails) => {
         // console.log("📸 FileUpload details:", details);
         
         if (details.acceptedFiles && details.acceptedFiles.length > 0) {
@@ -176,7 +181,7 @@ const UpdatingBook = () => {
         }
     }
     
-    const handleUpdateBook = async (e) => {
+    const handleUpdateBook = async (e: { preventDefault: () => void }) => {
         e.preventDefault()
         const editorContent = editorRef.current?.getHTML?.() || ''
         if (!user?.id) {
@@ -210,10 +215,6 @@ const UpdatingBook = () => {
             console.log("⚠️ No cover image to upload");
         }
         
-        for (let pair of data.entries()) {
-            console.log(pair[0], pair[1]);
-        }
-        
         const url = `books/editor/${bookId}/`
         
         try {
@@ -229,9 +230,13 @@ const UpdatingBook = () => {
             // ✅ FIXED: Correct navigation syntax
             navigate("/library/my-books")
             
-        } catch(err: any) {
-            console.error("❌ Error updating book:", err.response?.data || err.message)
-            alert(`Error updating book: ${err.response?.data?.message || err.message}`)
+        } catch(err: unknown) {
+            const responseMessage = axios.isAxiosError(err)
+                ? (err.response?.data as { message?: string } | undefined)?.message
+                : undefined
+            const fallbackMessage = err instanceof Error ? err.message : 'Unknown error'
+            console.error("❌ Error updating book:", axios.isAxiosError(err) ? err.response?.data : fallbackMessage)
+            alert(`Error updating book: ${responseMessage || fallbackMessage}`)
         } finally {
             setIsSubmitting(false)
         }
@@ -273,7 +278,7 @@ const UpdatingBook = () => {
         ]
     })
 
-    const handleSelectionChange = (details: any) => {
+    const handleSelectionChange = (details: SelectionDetails) => {
         if(details.value.length > 0) {
             setSelectedItem(details.value[0])
         }
@@ -352,7 +357,7 @@ const UpdatingBook = () => {
                             <Listbox.Root
                                 collection={genreCollection}
                                 value={selectedGenres}
-                                onValueChange={(details) => setSelectedGenres(details.value)}
+                                onValueChange={(details: SelectionDetails) => setSelectedGenres(details.value)}
                                 selectionMode='multiple'
                                 disabled={isLoading}
                             >

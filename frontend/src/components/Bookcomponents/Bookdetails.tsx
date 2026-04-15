@@ -55,8 +55,8 @@ const Bookdetails = () => {
                 .filter((b: BookProp) => b.id === bookId && b.slug === bookslug)
                 .map((book: BookProp) => (
                 <Stack key={book.id} direction={{base: "column", md: "row"}}>
-                    <VStack w={"30%"}>
-                        <Box w={'100%'} h={"400px"} rounded={"5px"} cursor={"pointer"}>
+                    <VStack w={"30%"} shadow={"sm"} p={"15px"} rounded={"5px"}>
+                        <Box w={'100%'} h={"400px"} rounded={"5px"}>
                             {book.cover_image ? (
                                 book.is_full_cover ? (
                                     <Image src={book.cover_image} w={"100%"} h={"400px"}/>
@@ -93,7 +93,7 @@ const Bookdetails = () => {
                         <Text>Author: {book.author_name}</Text>
                         <Text>Updated at: <strong>{formatDate(book.updated_at)}</strong></Text>                        
                         <HStack>
-                            <RatingGroup.Root count={5} 
+                            <RatingGroup.Root count={5} readOnly
                                 defaultValue={book.average_rating} colorPalette={"orange"}
                                 size={"sm"} >
                                 <RatingGroup.HiddenInput />

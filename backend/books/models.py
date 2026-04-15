@@ -13,10 +13,10 @@ def default_book_id():
 def default_genre_id():
     return custom_id(length=26)
 
-def default_chapter_id():
-    return custom_id(length=26)
+# def default_chapter_id():
+#     return custom_id(length=26)
 
-def default_chapter_image_id():
+def default_editor_image_id():
     return custom_id(length=26)
 
 def default_comment_id():
@@ -107,24 +107,26 @@ class Book(models.Model):
 #         return f"{self.book.title} - {self.title}"
 
 
-# class ChapterImage(models.Model):
-#     id = models.CharField(
-#         primary_key=True, 
-#         default=default_chapter_image_id,  # Changed
-#         max_length=26,  # Changed from 255
-#         editable=False
-#     )
-#     chapter = models.ForeignKey(
-#         Chapter,
-#         on_delete=models.CASCADE,
-#         related_name="images"
-#     )
-#     image = models.ImageField(upload_to="chapter_images/")
-#     alt_text = models.CharField(max_length=255, blank=True)
-#     created_at = models.DateTimeField(auto_now_add=True)
-#     updated_at = models.DateTimeField(auto_now=True)
-#     def __str__(self):
-#         return f"Image {self.id} for {self.chapter}"
+class EditorImage(models.Model):
+    id = models.CharField(
+        primary_key=True,
+        default=default_editor_image_id,  # Changed
+        max_length=26,  # Changed from 255
+        editable=False
+    )
+    book = models.ForeignKey(
+        Book,
+        on_delete=models.CASCADE,
+        related_name="editor_images",
+        null=True,
+        blank=True  # optional — image may be uploaded before book is saved
+    )
+    image = models.ImageField(upload_to="chapter_images/")
+    alt_text = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    def __str__(self):
+        return f"Image {self.id} for {self.book.title if self.book else 'unassigned book'}"
 
 
 class Comment(models.Model):

@@ -20,7 +20,7 @@ import { CharacterCount } from '@tiptap/extensions/character-count'
 import { getHierarchicalIndexes, TableOfContents } from '@tiptap/extension-table-of-contents'
 import { Control, RichTextEditor, } from "@/components/ui/rich-text-editor"
 
-import { Box, Icon, Checkbox, Wrap, HStack, Stack, Splitter} from "@chakra-ui/react"
+import { Box, Icon, Checkbox, Wrap, Splitter} from "@chakra-ui/react"
 import { InsertImageControl, lowlight, ToggleTaskList, IndentTask, OutdentTask, AddTask, 
   InsertTableControl, UndoRedoControl, OutlinePanel} from "../ui/helper-funtions"
 import { slugify } from "../Hooks/useTexteditor"
@@ -34,7 +34,45 @@ export interface RichTexteditorHandle {
   getHTML: () => string
   getContent: () => any
 }
+const sanitizeContent = (value?: string | null) => {
+  if (!value) return ""
+  const trimmed = value.trim()
+  
+  // Remove any blob: image URLs from saved content
+  const sanitized = trimmed.replace(
+    /src="blob:[^"]*"/g, 
+    'src=""'  // or remove the img tag entirely
+  )
+  
+  if (sanitized.startsWith("{") || sanitized.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(sanitized)
+      // Also sanitize JSON content - remove image nodes with blob src
+      const cleanJson = removeBlobImages(parsed)
+      return cleanJson
+    } catch {
+      return sanitized
+    }
+  }
+  return sanitized
+}
 
+const removeBlobImages = (json: any): any => {
+  if (!json || typeof json !== 'object') return json
+  if (Array.isArray(json)) return json.map(removeBlobImages)
+  
+  // If this is an image node with a blob src, remove it
+  if (json.type === 'image' && json.attrs?.src?.startsWith('blob:')) {
+    return null  // will filter out below
+  }
+  
+  return {
+    ...json,
+    content: json.content
+      ?.map(removeBlobImages)
+      .filter(Boolean)  // remove nulls
+  }
+}
 const RichTexteditor = forwardRef<RichTexteditorHandle, RichtexteditorProps>(
   ({ content = null }, ref) => {
   const [floatMenu, setFloatMenu] = useState<boolean>(false)
@@ -256,7 +294,7 @@ return (
           </RichTextEditor.ControlGroup>
 
           <RichTextEditor.ControlGroup>
-            <InsertImageControl />
+              <InsertImageControl />
           </RichTextEditor.ControlGroup>
 
           <RichTextEditor.ControlGroup>

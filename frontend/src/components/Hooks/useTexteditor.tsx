@@ -76,6 +76,7 @@ import {
   UnderlineType,
   LevelFormat,
 } from "docx"
+import api from "@/services/api"
 
 export const LinkBubbleMenu = ({
   editor,
@@ -1051,6 +1052,7 @@ export function InsertImageControl() {
                           setOpen(false)
                         }
                       }}
+
                     >
                       <FileUpload.HiddenInput />
                       <FileUpload.Dropzone>

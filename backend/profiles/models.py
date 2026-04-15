@@ -12,7 +12,8 @@ class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
     bio = models.TextField(blank=True)
     avatar = models.ImageField(upload_to="profile_avatar/", blank=True, null=True)
-    favorite_books = models.ManyToManyField("books.Book", blank=True, related_name="profile")
+    favorite_books = models.ManyToManyField("books.Book", blank=True, related_name="profile_favorites")
+    favorite_authors = models.ManyToManyField(User, blank=True, related_name="profile_favorites")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

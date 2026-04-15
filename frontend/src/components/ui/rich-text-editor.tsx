@@ -121,6 +121,12 @@ const proseMirrorBaseCss = defineStyle({
     },
     "& hr": { my: "4" },
     "& a": { color: "blue.fg", textDecoration: "underline" },
+    "& img": {
+      maxWidth: "min(500px, 100%)",
+      height: "auto",
+      display: "block",
+      marginInline: "auto",
+    },
     "& em": { fontStyle: "italic" },
     "& strong": { fontWeight: "bold" },
     "& p.is-editor-empty:first-of-type::before": {

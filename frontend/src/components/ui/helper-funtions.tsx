@@ -57,16 +57,29 @@ import {
   UnderlineType,
   LevelFormat,
 } from "docx"
+import api from "@/services/api"
 
 export function InsertImageControl() {
   const { editor } = useRichTextEditorContext()
   const [open, setOpen] = useState(false)
   const [files, setFiles] = useState<File[]>([])
   const [pendingSrc, setPendingSrc] = useState("")
+  const [isUploading, setIsUploading] = useState(false)
 
   
 
   if (!editor) return null
+
+  const uploadEditorImage = async (file: File) => {
+    const data = new FormData()
+    data.append("image", file)
+    const response = await api.post("/books/editor/upload_image/", data, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    })
+    return response.data?.url as string
+  }
 
   const insertImage = (src: string) => {
     if (!src) return
@@ -173,13 +186,29 @@ export function InsertImageControl() {
                   Cancel
                 </Button>
                 <Button
-                  onClick={() => {
-                    if (pendingSrc) insertImage(pendingSrc)
-                    setOpen(false)
+                  loading={isUploading}
+                  onClick={async () => {
+                    try {
+                      if (files[0]) {
+                        setIsUploading(true)
+                        const uploadedUrl = await uploadEditorImage(files[0])
+                        if (uploadedUrl) {
+                          insertImage(uploadedUrl)
+                        }
+                      } else if (pendingSrc) {
+                        insertImage(pendingSrc)
+                      }
+                      setOpen(false)
+                    } catch (error) {
+                      console.error("Failed to upload editor image:", error)
+                      alert("Failed to upload image. Please try again.")
+                    } finally {
+                      setIsUploading(false)
+                    }
                   }}
-                  disabled={!pendingSrc}
+                  disabled={isUploading || (!pendingSrc && files.length === 0)}
                 >
-                  Save
+                  {isUploading ? "Uploading..." : "Save"}
                 </Button>
               </Dialog.Footer>
             </Dialog.Content>

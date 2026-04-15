@@ -132,7 +132,7 @@ const Bookpage = () => {
                         </VStack>)}
                   </Box>
                   <HStack>
-                        <RatingGroup.Root count={5} 
+                        <RatingGroup.Root count={5} readOnly
                             defaultValue={book.average_rating} colorPalette={"orange"}
                             size={"sm"} >
                             <RatingGroup.HiddenInput />

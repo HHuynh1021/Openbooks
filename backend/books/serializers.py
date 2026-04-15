@@ -1,6 +1,6 @@
 from django.db.models.aggregates import Sum
 from rest_framework import serializers
-from .models import Book, Comment, BookLike, BookRating, Genre
+from .models import Book, Comment, BookLike, BookRating, Genre, EditorImage
 from django.contrib.auth.models import User
 
 class GenreSerializer(serializers.ModelSerializer):
@@ -28,7 +28,11 @@ class BookSerializer(serializers.ModelSerializer):
     def get_rating_count(self, obj):
         return obj.rating_count()
 
-
+class EditorImageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EditorImage
+        fields = '__all__'
+        read_only_fields = ['id',]
 
 class CommentSerializer(serializers.ModelSerializer):
     user = serializers.StringRelatedField(read_only=True)
